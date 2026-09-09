@@ -1,0 +1,9 @@
+ultralytics
+easyocr
+opencv-python
+torch
+torchvision
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart

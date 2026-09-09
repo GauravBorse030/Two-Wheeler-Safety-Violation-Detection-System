@@ -1,0 +1,9 @@
+train: /content/dataset/train/images
+val: /content/dataset/val/images
+
+nc: 4
+names:
+  - with helmet
+  - without helmet
+  - rider
+  - number plate

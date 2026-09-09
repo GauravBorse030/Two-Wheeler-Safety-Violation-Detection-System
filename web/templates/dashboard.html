@@ -1,0 +1,541 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TollGuard AI — Toll Plaza Traffic Violation System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="/static/css/styles.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-dark text-light">
+
+    <!-- Top Command Header -->
+    <header class="top-nav px-4 py-2 border-bottom border-secondary d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <div class="logo-box d-flex align-items-center justify-content-center bg-primary text-white rounded-3 shadow" style="width: 44px; height: 44px;">
+                <i class="bi bi-shield-check fs-3"></i>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger text-uppercase fw-bold">NHAI SURVEILLANCE</span>
+                    <span class="text-secondary small">|</span>
+                    <span class="text-info small fw-bold" id="headerLocation">{{ config.TOLL_LOCATION }}</span>
+                </div>
+                <h5 class="mb-0 fw-bold tracking-tight text-white">TOLLGUARD AI &mdash; Traffic Violation Control Center</h5>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2 bg-black bg-opacity-50 px-3 py-1 rounded-pill border border-secondary">
+                <span class="pulse-dot"></span>
+                <span class="small fw-semibold text-success">AI ENFORCEMENT ACTIVE</span>
+            </div>
+            <div class="bg-black bg-opacity-50 px-3 py-1 rounded-3 border border-secondary font-monospace text-warning small" id="liveClock">
+                --:--:--
+            </div>
+            <button class="btn btn-sm btn-outline-info" onclick="refreshAllData()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <a href="/api/export/csv" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs Bar -->
+    <nav class="nav-tabs-bar px-4 py-2 bg-dark-subtle border-bottom border-secondary">
+        <ul class="nav nav-pills gap-2" id="mainTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active d-flex align-items-center gap-2" id="tab-monitor-btn" data-bs-toggle="pill" data-bs-target="#tab-monitor" type="button">
+                    <i class="bi bi-camera-video"></i> Live Toll Monitor
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-analytics-btn" data-bs-toggle="pill" data-bs-target="#tab-analytics" type="button">
+                    <i class="bi bi-bar-chart-line"></i> Analytics & Trends
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-violations-btn" data-bs-toggle="pill" data-bs-target="#tab-violations" type="button">
+                    <i class="bi bi-exclamation-triangle"></i> E-Challan Registry 
+                    <span class="badge bg-danger rounded-pill ms-1" id="badgePendingCount">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-rto-btn" data-bs-toggle="pill" data-bs-target="#tab-rto" type="button">
+                    <i class="bi bi-person-badge"></i> RTO Vehicle Registry
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-outbox-btn" data-bs-toggle="pill" data-bs-target="#tab-outbox" type="button">
+                    <i class="bi bi-envelope-check"></i> Outbox / Email Audit
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-settings-btn" data-bs-toggle="pill" data-bs-target="#tab-settings" type="button">
+                    <i class="bi bi-gear"></i> Toll Settings
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container-fluid p-4">
+        <div class="tab-content" id="mainTabContent">
+            <!-- TAB 1: LIVE TOLL MONITOR -->
+            <div class="tab-pane fade show active" id="tab-monitor" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="card bg-black border-secondary shadow-lg overflow-hidden">
+                            <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center py-2">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button class="btn btn-primary" id="lane1Btn" onclick="switchLane('0', 'LANE_01', 'Lane 01 - Two-Wheeler Priority')">
+                                        <i class="bi bi-camera"></i> Lane 01 (Webcam)
+                                    </button>
+                                    <button class="btn btn-outline-secondary" id="lane2Btn" onclick="switchLane('1', 'LANE_02', 'Lane 02 - Hybrid FastLane')">
+                                        Lane 02 (Cam 1)
+                                    </button>
+                                    <button class="btn btn-outline-secondary" id="laneCustomBtn" onclick="promptCustomSource()">
+                                        <i class="bi bi-broadcast"></i> IP / RTSP / Video
+                                    </button>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-secondary" id="activeLaneLabel">Lane 01 - Two-Wheeler Priority</span>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="captureSnapshot()">
+                                        <i class="bi bi-camera-fill"></i> Snapshot
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="video-container position-relative bg-black text-center d-flex align-items-center justify-content-center" style="min-height: 480px;">
+                                <img id="liveFeedImg" src="/api/stream/live" alt="Toll Camera Feed" class="img-fluid w-100 h-100 object-fit-contain">
+                            </div>
+                            <div class="card-footer bg-dark border-secondary p-3">
+                                <div class="row align-items-center g-2">
+                                    <div class="col-md-7">
+                                        <label class="form-label small text-secondary mb-1">
+                                            <i class="bi bi-cloud-arrow-up"></i> Instant AI Test: Upload Image or Video File
+                                        </label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="file" class="form-control bg-dark text-light border-secondary" id="uploadInput" accept="image/*,video/*">
+                                            <button class="btn btn-info" type="button" onclick="uploadTestMedia()">
+                                                Run AI Scan
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5 text-md-end">
+                                        <span class="small text-secondary">
+                                            Model: <code class="text-info">best.pt (YOLOv8)</code> &bull; OCR: <code class="text-info">EasyOCR</code>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card bg-dark border-danger mb-3 shadow">
+                            <div class="card-header bg-danger bg-opacity-25 border-danger text-danger d-flex justify-content-between align-items-center py-2">
+                                <span class="fw-bold"><i class="bi bi-bell-fill"></i> LATEST VIOLATION CAPTURED</span>
+                                <span class="badge bg-danger" id="latestChallanBadge">STANDBY</span>
+                            </div>
+                            <div class="card-body p-3" id="latestViolationCard">
+                                <div class="text-center py-4 text-secondary">
+                                    <i class="bi bi-shield-check fs-1 text-secondary opacity-50 mb-2"></i>
+                                    <p class="mb-0 small">Monitoring toll stream for traffic infractions...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-dark border-secondary shadow">
+                            <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center py-2">
+                                <span class="fw-semibold small text-uppercase text-secondary">
+                                    <i class="bi bi-clock-history"></i> Live Detection Log
+                                </span>
+                                <span class="badge bg-secondary" id="tickerCount">0 today</span>
+                            </div>
+                            <div class="card-body p-0" style="max-height: 380px; overflow-y: auto;" id="liveTickerList">
+                                <div class="text-center py-4 text-secondary">
+                                    <p class="small mb-0">No violations logged in current session.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: ANALYTICS & TRENDS -->
+            <div class="tab-pane fade" id="tab-analytics" role="tabpanel">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card bg-dark border-secondary p-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="text-secondary small text-uppercase fw-semibold">Total Violations</span>
+                                    <h2 class="mt-2 mb-0 fw-bold text-danger" id="kpiTotalViolations">0</h2>
+                                </div>
+                                <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-3">
+                                    <i class="bi bi-exclamation-octagon fs-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small text-secondary">Recorded at toll plaza</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card bg-dark border-secondary p-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="text-secondary small text-uppercase fw-semibold">Total Penalties</span>
+                                    <h2 class="mt-2 mb-0 fw-bold text-warning" id="kpiTotalFines">₹0</h2>
+                                </div>
+                                <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3">
+                                    <i class="bi bi-currency-rupee fs-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small text-secondary">M.V. Act assessment</div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card bg-dark border-secondary p-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="text-secondary small text-uppercase fw-semibold">Settled / Paid</span>
+                                    <h2 class="mt-2 mb-0 fw-bold text-success" id="kpiPaidCount">0</h2>
+                                </div>
+                                <div class="bg-success bg-opacity-10 text-success p-3 rounded-3">
+                                    <i class="bi bi-check2-circle fs-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1 bg-secondary" style="height: 6px;">
+                                    <div class="progress-bar bg-success" id="kpiCollectionProgress" style="width: 0%"></div>
+                                </div>
+                                <span class="small text-success fw-bold" id="kpiCollectionRate">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card bg-dark border-secondary p-3 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="text-secondary small text-uppercase fw-semibold">Pending Review</span>
+                                    <h2 class="mt-2 mb-0 fw-bold text-info" id="kpiPendingReview">0</h2>
+                                </div>
+                                <div class="bg-info bg-opacity-10 text-info p-3 rounded-3">
+                                    <i class="bi bi-hourglass-split fs-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2 small text-secondary">Awaiting OCR / officer verify</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="card bg-dark border-secondary shadow p-3">
+                            <h6 class="card-title text-secondary text-uppercase fw-semibold mb-3">
+                                <i class="bi bi-graph-up"></i> Hourly Violations Activity
+                            </h6>
+                            <div style="height: 280px;">
+                                <canvas id="hourlyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card bg-dark border-secondary shadow p-3">
+                            <h6 class="card-title text-secondary text-uppercase fw-semibold mb-3">
+                                <i class="bi bi-pie-chart"></i> Violations Breakdown
+                            </h6>
+                            <div style="height: 280px;" class="d-flex align-items-center justify-content-center">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 3: E-CHALLAN REGISTRY -->
+            <div class="tab-pane fade" id="tab-violations" role="tabpanel">
+                <div class="card bg-dark border-secondary shadow">
+                    <div class="card-header bg-dark border-secondary p-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control bg-dark text-light border-secondary" id="searchViolations" placeholder="Search Plate, Challan #, Rider...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select form-select-sm bg-dark text-light border-secondary" id="filterStatus" onchange="loadViolationsTable()">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="PENDING_REVIEW">Pending Review</option>
+                                    <option value="CHALLAN_ISSUED">Challan Issued</option>
+                                    <option value="PAID">Paid / Settled</option>
+                                    <option value="DISMISSED">Dismissed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select form-select-sm bg-dark text-light border-secondary" id="filterLane" onchange="loadViolationsTable()">
+                                    <option value="ALL">All Lanes</option>
+                                    <option value="LANE_01">Lane 01 - Two-Wheeler Priority</option>
+                                    <option value="LANE_02">Lane 02 - Hybrid FastLane</option>
+                                    <option value="LANE_03">Lane 03 - Commercial / Heavy</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <button class="btn btn-sm btn-outline-info w-100" onclick="loadViolationsTable()">
+                                    <i class="bi bi-funnel"></i> Apply Filter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead class="table-secondary text-uppercase small">
+                                <tr>
+                                    <th>Challan No</th>
+                                    <th>Date & Time</th>
+                                    <th>Plate Number</th>
+                                    <th>Violations</th>
+                                    <th>Penalty</th>
+                                    <th>Rider / Vehicle</th>
+                                    <th>Status</th>
+                                    <th>Email</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="violationsTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4 text-secondary">Loading violations...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: RTO VEHICLE REGISTRY -->
+            <div class="tab-pane fade" id="tab-rto" role="tabpanel">
+                <div class="card bg-dark border-secondary shadow">
+                    <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-database"></i> National RTO & Vahan Vehicle Registry</h6>
+                            <span class="small text-secondary">Mapping plate numbers to vehicle owners and email addresses for automated summons</span>
+                        </div>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#newRtoModal">
+                            <i class="bi bi-plus-circle"></i> Register New Vehicle
+                        </button>
+                    </div>
+
+                    <div class="card-body p-3">
+                        <div class="input-group input-group-sm mb-3 w-50">
+                            <input type="text" class="form-control bg-dark text-light border-secondary" id="searchRtoInput" placeholder="Search by Plate, Owner Name, or Email...">
+                            <button class="btn btn-outline-secondary" onclick="loadRtoRecords()"><i class="bi bi-search"></i> Search</button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped mb-0 align-middle">
+                                <thead>
+                                    <tr class="small text-secondary text-uppercase">
+                                        <th>Plate Number</th>
+                                        <th>Registered Owner</th>
+                                        <th>Rider Email</th>
+                                        <th>Phone</th>
+                                        <th>Vehicle Model</th>
+                                        <th>RTO Office</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rtoTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-3 text-secondary">Loading RTO records...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 5: OUTBOX / EMAIL AUDIT -->
+            <div class="tab-pane fade" id="tab-outbox" role="tabpanel">
+                <div class="card bg-dark border-secondary shadow">
+                    <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-mailbox"></i> E-Challan Email Dispatch Outbox</h6>
+                            <span class="small text-secondary">Complete audit trail of summons delivered to riders via Gmail / SMTP</span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-info" onclick="loadOutboxLogs()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh Outbox
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead class="small text-secondary text-uppercase">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Challan No</th>
+                                    <th>Recipient Email</th>
+                                    <th>Dispatched At</th>
+                                    <th>Delivery Status</th>
+                                    <th>Subject</th>
+                                    <th class="text-end">Preview</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outboxTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-secondary">Loading email logs...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: TOLL SETTINGS -->
+            <div class="tab-pane fade" id="tab-settings" role="tabpanel">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card bg-dark border-secondary shadow">
+                            <div class="card-header bg-dark border-secondary p-3">
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-sliders"></i> Toll Plaza & Enforcement Parameters</h6>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="settingsForm" onsubmit="saveSettings(event)">
+                                    <h6 class="text-info small text-uppercase fw-bold mb-3">Toll Plaza Identification</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label small text-secondary">Toll Plaza Name & Location</label>
+                                        <input type="text" class="form-control bg-dark text-light border-secondary" id="cfgLocation" value="{{ config.TOLL_LOCATION }}">
+                                    </div>
+
+                                    <h6 class="text-info small text-uppercase fw-bold mt-4 mb-3">Statutory Fine Rates (INR)</h6>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-secondary">No Helmet Penalty (₹)</label>
+                                            <input type="number" class="form-control bg-dark text-light border-secondary" id="cfgFineHelmet" value="1000">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-secondary">Triple Riding Penalty (₹)</label>
+                                            <input type="number" class="form-control bg-dark text-light border-secondary" id="cfgFineTriple" value="1000">
+                                        </div>
+                                    </div>
+
+                                    <h6 class="text-info small text-uppercase fw-bold mt-4 mb-3">Email Notification Service (SMTP)</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label small text-secondary">Official Sender Email Address</label>
+                                        <input type="email" class="form-control bg-dark text-light border-secondary" id="cfgEmailSender" value="{{ config.EMAIL_SENDER }}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small text-secondary">Gmail App Password (16 characters)</label>
+                                        <input type="password" class="form-control bg-dark text-light border-secondary" id="cfgEmailPassword" placeholder="Enter App Password if using live SMTP">
+                                        <div class="form-text text-secondary small">
+                                            If left empty, summons emails are preserved in the Outbox tab with full HTML preview.
+                                        </div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label small text-secondary">Fallback / Demonstration Recipient Email</label>
+                                        <input type="email" class="form-control bg-dark text-light border-secondary" id="cfgDefaultTestEmail" value="{{ config.DEFAULT_TEST_EMAIL }}">
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary">
+                                        <button type="button" class="btn btn-outline-warning btn-sm" onclick="sendTestEmailPrompt()">
+                                            <i class="bi bi-send-check"></i> Send Test Email
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-check-lg"></i> Save All Settings
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Violation Deep-Dive Inspection Modal -->
+    <div class="modal fade" id="violationModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary py-2">
+                    <h5 class="modal-title fw-bold" id="modalChallanTitle">E-Challan Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="violationModalBody">
+                </div>
+                <div class="modal-footer border-secondary py-2 d-flex justify-content-between">
+                    <div>
+                        <a href="#" id="modalPrintBtn" target="_blank" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-printer"></i> Print Official Receipt
+                        </a>
+                        <button class="btn btn-outline-warning btn-sm ms-2" id="modalResendBtn" onclick="resendCurrentEmail()">
+                            <i class="bi bi-envelope-arrow-up"></i> Resend Email Notice
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Preview Modal -->
+    <div class="modal fade" id="emailPreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary py-2">
+                    <h6 class="modal-title fw-bold">Official E-Challan Email Preview</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0" style="height: 550px;">
+                    <iframe id="emailPreviewIframe" class="w-100 h-100 border-0 bg-white" src="about:blank"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register New Vehicle Modal -->
+    <div class="modal fade" id="newRtoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary py-2">
+                    <h6 class="modal-title fw-bold">Register Vehicle with RTO</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <form id="newRtoForm" onsubmit="submitNewRto(event)">
+                        <div class="mb-2">
+                            <label class="form-label small text-secondary">Plate Number (e.g. MH12AB1234)</label>
+                            <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="rtoNewPlate" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-secondary">Registered Owner Name</label>
+                            <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="rtoNewOwner" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-secondary">Rider Email Address (for summons)</label>
+                            <input type="email" class="form-control form-control-sm bg-dark text-light border-secondary" id="rtoNewEmail" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-secondary">Phone Number</label>
+                            <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="rtoNewPhone" value="+91 98000 00000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-secondary">Vehicle Make & Model</label>
+                            <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="rtoNewModel" value="Honda Activa 6G" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Save to RTO Database</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
