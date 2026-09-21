@@ -1,4 +1,4 @@
-﻿# 🚦 TollGuard AI — safety violation detection system For Two Wheelers at toll plazas & Officer Dashboard & Officer Dashboard
+﻿# 🚦 TollGuard AI — safety violation detection system For Two Wheelers at toll plaza.
 
 An automated, intelligent traffic violation enforcement and E-Challan management system tailored for Toll Plazas (Toll Nakas). Powered by custom YOLO (`best.pt`), EasyOCR (ANPR), an Indian RTO vehicle registry database, automatic email notification to riders, and a real-time web dashboard for toll plaza officers.
 
