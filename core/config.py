@@ -20,11 +20,11 @@ class SystemConfig:
     LOGS_DIR = BASE_DIR / "logs"
 
     # --- Toll Plaza Metadata ---
-    TOLL_LOCATION = os.getenv("TOLL_LOCATION", "NH-48 Khed Shivapur Toll Plaza, Pune")
-    TOLL_PLAZA_CODE = os.getenv("TOLL_PLAZA_CODE", "NH48-PUN-07")
-    HIGHWAY_NAME = os.getenv("HIGHWAY_NAME", "National Highway 48 (Mumbai-Bengaluru)")
+    TOLL_LOCATION = os.getenv("TOLL_LOCATION", "NH-48 Shirpur Toll Plaza, Shirpur")
+    TOLL_PLAZA_CODE = os.getenv("TOLL_PLAZA_CODE", "NH48-07")
+    HIGHWAY_NAME = os.getenv("HIGHWAY_NAME", "National Highway 48 (Dhule-Indore)")
     OPERATOR_NAME = os.getenv("OPERATOR_NAME", "NHAI Traffic Surveillance & Enforcement Wing")
-    POLICE_JURISDICTION = os.getenv("POLICE_JURISDICTION", "Highway Safety Police, Pune Zone")
+    POLICE_JURISDICTION = os.getenv("POLICE_JURISDICTION", "Highway Safety Police, Dhule Zone")
 
     # --- Detection & AI Parameters ---
     CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", 0.35))
@@ -67,7 +67,7 @@ class SystemConfig:
     ENABLE_EMAIL = os.getenv("ENABLE_EMAIL", "True").lower() in ("true", "1", "yes")
     SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
     SMTP_PORT = int(os.getenv("SMTP_PORT", 465))
-    EMAIL_SENDER = os.getenv("EMAIL_SENDER", "tolloperations.nhai@gmail.com")
+    EMAIL_SENDER = os.getenv("EMAIL_SENDER", "gauravborse1029@gmail.com")
     EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD", "")  # Google App Password
     DEFAULT_TEST_EMAIL = os.getenv("DEFAULT_TEST_EMAIL", "gauravborse1234567890@gmail.com")
     

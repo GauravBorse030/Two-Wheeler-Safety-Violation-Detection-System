@@ -214,8 +214,8 @@ def draw_hud_overlay(frame, violations, plate_text, lane_name="Lane 01"):
             y += 36
     else:
         # Green Safe Pill
-        cv2.rectangle(annotated, (16, 62), (230, 92), (20, 83, 45), -1)
-        cv2.rectangle(annotated, (16, 62), (230, 92), (34, 197, 94), 1)
+        # cv2.rectangle(annotated, (16, 62), (230, 92), (20, 83, 45), -1)
+        # cv2.rectangle(annotated, (16, 62), (230, 92), (34, 197, 94), 1)
         cv2.putText(annotated, "[OK] NO VIOLATION", (26, 83),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.55, (220, 252, 231), 1)
 

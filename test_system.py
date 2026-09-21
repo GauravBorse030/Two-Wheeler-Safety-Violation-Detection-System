@@ -35,7 +35,7 @@ def run_tests():
     init_db()
     rto = lookup_rto("MH12AB1234")
     assert rto["is_registered"] is True, "RTO lookup failed for seed plate"
-    assert "Rahul" in rto["owner_name"], "RTO owner name mismatch"
+    assert "Gaurav" in rto["owner_name"], "RTO owner name mismatch"
     print(f"   ✅ RTO lookup verified: MH12AB1234 -> {rto['owner_name']} ({rto['email']})")
 
     # 3. Test Violation Record Creation & Fine Calculation

@@ -104,14 +104,14 @@ def init_db():
 
     # Seed Sample RTO Vehicle Records (Realistic Indian Plates)
     sample_rto = [
-        ("MH12AB1234", "Rahul Ramesh Sharma", "rahul.sharma88@gmail.com", "+91 98220 12345", "Yamaha FZ-S FI 150cc", "2021-04-12", "MH-12 Pune RTO", "2027-04-10", "2027-03-25", "ACTIVE"),
-        ("MH14DE5678", "Priya Suresh Patil", "priya.patil92@gmail.com", "+91 97654 32109", "Honda Activa 6G", "2022-08-19", "MH-14 Pimpri Chinchwad", "2027-08-15", "2027-08-01", "ACTIVE"),
-        ("MH02XY9999", "Amit Rajendra Verma", "amit.verma.traffic@gmail.com", "+91 99300 88776", "Royal Enfield Classic 350", "2020-01-15", "MH-02 Mumbai West", "2026-12-31", "2027-01-10", "ACTIVE"),
-        ("DL03CC4455", "Vikram Singh", "vikram.singh.delhi@gmail.com", "+91 98110 55443", "Bajaj Pulsar NS200", "2023-02-10", "DL-03 Sheikh Sarai Delhi", "2027-02-05", "2027-01-30", "ACTIVE"),
+        ("MH18AB4518", "Gaurav Borse", config.DEFAULT_TEST_EMAIL, "+91 8830438056", "Hero Splendor Plus", "2022-03-10", "MH-48 Vasai / Shirpur", "2027-03-05", "2027-02-28", "ACTIVE"),
+        ("MH18DE5678", "Tushar Patil", "tusharpatil200581@gmail.com", "+91 7600565179", "Honda Activa 6G", "2022-08-19", "MH-14 Pimpri Chinchwad", "2027-08-15", "2027-08-01", "ACTIVE"),
+        ("MH48XY9999", "Nileshwari Girase", "girasenileshwari@gmail.com", "+91 8275219057", "Royal Enfield Classic 350", "2020-01-15", "MH-02 Mumbai West", "2026-12-31", "2027-01-10", "ACTIVE"),
+        ("GJ03CC4455", "Disha Nikumbh", "dishanikumbh685@gmail.com", "+91 7383535194", "Bajaj Pulsar NS200", "2023-02-10", "DL-03 Sheikh Sarai Delhi", "2027-02-05", "2027-01-30", "ACTIVE"),
         ("KA05MN7890", "Suresh Kumar", "suresh.k.blr@gmail.com", "+91 94480 66778", "TVS Jupiter 125", "2022-11-05", "KA-05 Bangalore South", "2027-11-01", "2027-10-20", "ACTIVE"),
         ("MH12DE1432", "Rohan Sandeep Deshmukh", "rohan.deshmukh95@gmail.com", "+91 98811 44332", "KTM Duke 200", "2021-09-14", "MH-12 Pune RTO", "2027-09-10", "2027-08-25", "ACTIVE"),
         ("MH15GH3322", "Sneha Anil Kulkarni", "sneha.kulkarni@gmail.com", "+91 98500 77665", "Suzuki Access 125", "2023-05-22", "MH-15 Nashik RTO", "2027-05-18", "2027-05-01", "ACTIVE"),
-        ("MH48AA0007", "Gaurav Borse", config.DEFAULT_TEST_EMAIL, "+91 70281 23456", "Hero Splendor Plus", "2022-03-10", "MH-48 Vasai / Shirpur", "2027-03-05", "2027-02-28", "ACTIVE"),
+        
     ]
 
     for v in sample_rto:
