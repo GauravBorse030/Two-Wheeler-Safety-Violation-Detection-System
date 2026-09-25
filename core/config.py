@@ -31,7 +31,7 @@ class SystemConfig:
     OCR_CONFIDENCE_THRESHOLD = float(os.getenv("OCR_CONFIDENCE_THRESHOLD", 0.30))
     PLATE_COOLDOWN_SECONDS = int(os.getenv("PLATE_COOLDOWN_SECONDS", 30))  # Anti-spam deduplication
     
-    # Class mapping for best.pt (YOLOv5 trained model)
+    # Class mapping for best.pt (YOLO26 trained model)
     CLASSES = {
         0: 'Helmet',
         1: 'No-helmet',

@@ -1,6 +1,6 @@
 ﻿"""
 Toll Plaza Traffic Violation & E-Challan Enforcement System
-AI Inference Engine: YOLOv5/YOLOv8 Detection, Triple-Riding Logic, ANPR / EasyOCR
+AI Inference Engine: YOLOv26 Detection, Triple-Riding Logic, ANPR / EasyOCR
 """
 
 import os
@@ -28,7 +28,7 @@ _model_lock = threading.Lock()
 
 def get_yolo_model():
     """
-    Loads YOLO detection model. Supports both custom YOLOv5 AutoShape models and YOLOv8 models.
+    Loads YOLO detection model. Supports both custom AutoShape models and YOLOv26 models.
     """
     global _model
     if _model is None:
@@ -37,23 +37,23 @@ def get_yolo_model():
                 print(f"🤖 Loading model from {config.MODEL_PATH}...")
                 model_loaded = False
 
-                # 1. Try YOLOv5 via torch.hub (Matches user's best.pt)
+                # 1. Try YOLOv26 via torch.hub (Matches user's best.pt)
                 try:
                     import torch
-                    m = torch.hub.load('ultralytics/yolov5', 'custom', path=config.MODEL_PATH, trust_repo=True, device='cpu')
+                    m = torch.hub.load('ultralytics/yolov26', 'custom', path=config.MODEL_PATH, trust_repo=True, device='cpu')
                     m.conf = config.CONFIDENCE_THRESHOLD
                     _model = m
                     model_loaded = True
-                    print(f"✅ YOLOv5 model loaded successfully. Classes: {m.names}")
+                    print(f"✅ YOLOv26 model loaded successfully. Classes: {m.names}")
                 except Exception as e5:
-                    print(f"Notice: torch.hub YOLOv5 load attempt ({e5}). Trying ultralytics YOLO...")
+                    print(f"Notice: torch.hub YOLOv26 load attempt ({e5}). Trying ultralytics YOLO...")
 
-                # 2. Fallback to ultralytics YOLOv8 if v5 hub fails
+                # 2. Fallback to ultralytics YOLOv26 if v5 hub fails
                 if not model_loaded:
                     try:
                         from ultralytics import YOLO
                         _model = YOLO(config.MODEL_PATH)
-                        print("✅ YOLOv8 model loaded successfully.")
+                        print("✅ YOLOv26 model loaded successfully.")
                     except Exception as e8:
                         raise RuntimeError(f"Failed to load detection model: {e8}")
 
