@@ -1,105 +1,195 @@
-<<<<<<< HEAD
-﻿# 🚦 TollGuard AI —  safety violation detection system For Two Wheelers at toll plazas & Officer Dashboard & Officer Dashboard
-=======
-﻿# 🚦 TollGuard AI — safety violation detection system For Two Wheelers at toll plaza.
->>>>>>> f4181613c8d3679d0c4316c05d9cc7bb4435737e
+# 🚦 AI-Based Detection of Two-Wheeler Safety Violations at Toll Plazas
 
-An automated, intelligent traffic violation enforcement and E-Challan management system tailored for Toll Plazas (Toll Nakas). Powered by custom YOLO (`best.pt`), EasyOCR (ANPR), an Indian RTO vehicle registry database, automatic email notification to riders, and a real-time web dashboard for toll plaza officers.
+An AI-powered intelligent traffic monitoring system designed to detect two-wheeler safety violations using Deep Learning, Computer Vision, and Optical Character Recognition (OCR). The system aims to improve highway safety, reduce manual monitoring efforts, and support traffic authorities in preventing road accidents.
 
----
+## 🚀 Features
 
-## 🌟 Key Features
+- 🪖 **Helmet Detection** – Identifies riders travelling with or without helmets.
+- 🏍️ **Triple-Riding Detection** – Identifies potential passenger-limit violations.
+- 🔢 **Number Plate Detection** – Automatically locates vehicle registration plates.
+- 🔍 **OCR Recognition** – Extracts vehicle registration numbers using EasyOCR.
+- 🎥 **Real-Time Video Processing** – Processes video footage using OpenCV.
+- 📸 **Evidence Capture** – Captures images of suspected traffic violations.
+- 📧 **Email Alerts** – Notifies designated authorities about detected violations.
+- 📊 **Monitoring Dashboard** – Provides an interface for reviewing violation records.
+- 📝 **Violation Logging** – Stores timestamps, violation types, confidence scores, and available vehicle details.
 
-1. **AI Traffic Infraction Detection**:
-   - **No Helmet Detection**: Identifies two-wheeler riders traveling without protective headgear.
-   - **Triple Riding Spatial Logic**: Dynamically counts rider heads/helmets associated with each motorcycle bounding box to detect overcrowded two-wheelers (>2 occupants).
-   - **License Plate ANPR / OCR**: Uses EasyOCR with image enhancement (Otsu thresholding, Gaussian blur, 2.5x upscale) to extract Indian license plates (e.g., `MH12AB1234`).
-   - **Anti-Spam Cooldown Cache**: Suppresses duplicate summons for the same vehicle across consecutive camera frames.
+## 🎯 Project Objectives
 
-2. **Automated E-Challan & Email Notification to the Rider**:
-   - **RTO / Vahan Database Integration**: Queries the license plate against the RTO registry to resolve the registered rider's name, email, phone number, and vehicle model.
-   - **Statutory E-Challan Summons**: Generates an official summons letter with unique citation ID (`ECH-YYYYMMDD-XXXX`), date/time, toll lane ID, and itemized fine penalties under the Motor Vehicles Act 1988 (Section 129 No Helmet: ₹1,000; Section 128 Triple Riding: ₹1,000).
-   - **Photographic Evidence Attachment**: Embeds the annotated toll camera snapshot with AI bounding boxes directly into the rider's email.
-   - **Dual Dispatch Mode**: Supports live Gmail SMTP (with App Password) or graceful Outbox Audit Mode where all summons are viewable and printable in the officer dashboard.
+- Automate the detection of two-wheeler safety violations at toll plazas.
+- Reduce dependency on manual traffic monitoring.
+- Identify unsafe riding practices using artificial intelligence.
+- Contribute to reducing highway accidents and improving road safety.
+- Support traffic authorities through organised digital evidence.
+- Develop a scalable and intelligent traffic monitoring framework.
 
-3. **Toll Plaza Officer Control Center (Web Dashboard)**:
-   - **Live Camera Feed**: Real-time MJPEG camera stream with live HUD overlay (supports Webcam, IP / RTSP streams, or video files).
-   - **Executive Analytics & KPI Cards**: Real-time metrics for total violations, accrued penalties, paid fines, pending reviews, and Chart.js hourly activity bars and violation category breakdown.
-   - **E-Challan Management Desk**: Search by plate or challan ID, filter by lane, date, or status (`PENDING_REVIEW`, `CHALLAN_ISSUED`, `PAID`, `DISMISSED`).
-   - **Inspection Modal**: Zoom into high-res camera evidence, crop license plate, manually correct OCR typos, re-match RTO, and change citation status.
-   - **RTO Vehicle Directory**: Search any vehicle registration or add new test riders and emails.
-   - **Email Outbox Inspector**: View every sent or queued summons email with a live HTML preview.
-   - **Printable E-Challan Summons Receipt**: Official printable A4 receipt ready for browser printing or saving as PDF (`/challan/{id}/print`).
-   - **CSV Export**: One-click download of the complete violations audit log.
+## 🛠️ Tech Stack
 
-4. **Multi-Source Input Support**:
-   - Live Webcam (Built-in ID 0 or External USB ID 1).
-   - Video file playback.
-   - IP / RTSP network camera stream.
-   - Single test image upload from dashboard or CLI.
+- 💻 **Programming Language:** Python
+- 🧠 **Deep Learning Model:** YOLO26 (Ultralytics)
+- 👁️ **Computer Vision:** OpenCV
+- 🔤 **Text Recognition:** EasyOCR
+- 🔥 **Deep Learning Framework:** PyTorch
+- 📊 **Data Processing:** NumPy, Pandas
+- 📈 **Data Visualization:** Matplotlib
+- 🗃️ **Violation Storage:** CSV
+- 📧 **Notification System:** SMTP
+- ☁️ **Model Training:** Google Colab
+- 🛠️ **Development Environment:** PyCharm / VS Code
 
----
+## 📊 Model Performance
 
-## 📁 Project Directory Structure
+The trained YOLO26 object detection model achieved the following validation results:
 
-```
-toll_plaza_violation_system/
-├── models/
-│   └── best.pt               # YOLO trained model (Helmet, No-helmet, Motorcycle, Numberplate)
-├── core/
-│   ├── config.py             # System configuration, toll metadata, fines schedule
-│   ├── database.py           # SQLite database engine, RTO registry, violations tracking
-│   ├── detector.py           # YOLO detection, triple-riding spatial logic, EasyOCR ANPR
-│   └── mailer.py             # HTML E-Challan email builder & SMTP dispatcher
-├── web/
-│   ├── app.py                # FastAPI server & REST API
-│   ├── templates/
-│   │   ├── dashboard.html    # Modern Officer Control Center Single-Page App
-│   │   └── challan_print.html# Printable official E-Challan citation receipt
-│   └── static/
-│       ├── css/styles.css    # Surveillance control room theme styles
-│       └── js/dashboard.js   # Real-time polling, Chart.js, modal inspector
-├── data/
-│   └── toll_plaza.db         # SQLite persistent database
-├── outputs/
-│   ├── violations/           # High-resolution annotated evidence snapshots
-│   └── plates/               # Cropped license plate images
-├── test_assets/              # Sample test media
-├── cli.py                    # Interactive terminal runner
-├── run_dashboard.py          # Python dashboard launcher
-├── run_dashboard.bat         # Double-click Windows batch launcher
-└── test_system.py            # Automated 8-step verification test suite
-```
+| Evaluation Metric | Performance |
+|---|---:|
+| Precision | 92.38% |
+| Recall | 88.37% |
+| mAP@50 | 94.13% |
+| mAP@50–95 | 77.47% |
+| Model Inference Time | 3.31 ms/frame |
 
----
+### Object Detection Classes
 
-## 🚀 How to Run
+| Class ID | Class Name |
+|---|---|
+| 0 | With Helmet |
+| 1 | Without Helmet |
+| 2 | Rider |
+| 3 | Number Plate |
 
-### Option 1: Start Officer Web Dashboard (Recommended)
-Double-click `run_dashboard.bat` or run:
+*The reported metrics represent object detection performance. OCR accuracy, triple-riding accuracy, and complete system processing speed require separate evaluation.*
+
+## ⚙️ System Workflow
+
+1. Capture input video from a camera or recorded footage.
+2. Process individual video frames using OpenCV.
+3. Detect riders, helmet usage, and number plates using YOLO26.
+4. Analyse rider counts and identify potential safety violations.
+5. Extract registration numbers using EasyOCR.
+6. Capture and store violation evidence.
+7. Generate violation records and email alerts.
+8. Display detected violations for human verification.
+
+## 📁 Project Contents
+
+- `models/` – Trained YOLO26 model weights.
+- `dataset/` – Training and validation datasets.
+- `videos/` – Input traffic video footage.
+- `outputs/` – Processed videos and detection results.
+- `evidence/` – Captured violation images.
+- `logs/` – Violation records and CSV files.
+- `main.py` – Main detection and execution script.
+- `data.yaml` – Dataset configuration and class definitions.
+- `requirements.txt` – Required Python dependencies.
+- `README.md` – Project documentation.
+
+## 🔧 Setup Instructions
+
+### 1. 🔽 Clone this repository
+
 ```bash
-python run_dashboard.py
+git clone https://github.com/GauravBorse030/your-repository-name.git
+cd your-repository-name
 ```
-Open your browser and navigate to:
-👉 **`http://localhost:8000`**
 
-### Option 2: Interactive Terminal Mode (CLI)
+### 2. 🐍 Create a virtual environment
+
 ```bash
-python cli.py
+python -m venv env
 ```
-Provides quick menu options to test on an image, video file, webcam, IP camera, or view logs.
+
+Activate on Windows:
+
+```bash
+env\Scripts\activate
+```
+
+Activate on Linux/macOS:
+
+```bash
+source env/bin/activate
+```
+
+### 3. 📦 Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. 🧠 Configure the trained model
+
+Place the trained YOLO26 model weights (`best.pt`) inside the `models/` directory and configure the model path in the detection script.
+
+### 5. 🎥 Configure input video
+
+Place the input traffic video inside the `videos/` directory or configure a live camera source.
+
+### 6. ▶️ Run the application
+
+```bash
+python main.py
+```
+
+### 7. 📊 View detection results
+
+Review the processed video, captured violation evidence, and generated violation records in their respective output directories.
+
+## 🌍 Applications
+
+- Highway toll plazas
+- Intelligent Traffic Management Systems (ITMS)
+- Smart city surveillance
+- Road safety monitoring
+- Traffic police assistance
+- Automated traffic violation monitoring
+
+## 💡 Impact and Benefits
+
+- Improved highway safety monitoring.
+- Reduced manual traffic surveillance workload.
+- Faster identification of potential safety violations.
+- Digital evidence for traffic authorities.
+- Increased awareness of helmet usage and passenger safety.
+- Potential contribution towards reducing road accidents and fatalities.
+
+## 📌 Future Enhancements
+
+- 🚔 Integration with RTO and authorised e-Challan systems.
+- ☁️ Cloud-based violation monitoring dashboard.
+- 📱 Mobile application for traffic authorities.
+- 📡 IoT and edge computing integration.
+- 🌙 Improved detection under low-light and adverse weather conditions.
+- 🎯 Advanced vehicle tracking and rider-to-vehicle association.
+- 🔢 Improved number plate recognition accuracy.
+- 📈 Traffic violation analytics and accident-risk assessment.
+- 📷 Multi-camera monitoring across highway toll plazas.
+
+## ⚠️ Disclaimer
+
+This project is developed for academic, research, and road safety monitoring purposes. Detected violations require human verification before any legal or enforcement action is taken. The system does not independently issue legally enforceable traffic challans.
+
+## 🙏 Acknowledgements
+
+- Department of Computer Science and Engineering (Data Science), R. C. Patel Institute of Technology, Shirpur.
+- Project guides and faculty members for their valuable guidance and support.
+- Ultralytics, OpenCV, PyTorch, and EasyOCR open-source communities.
+- Publicly available datasets and research contributions in intelligent traffic monitoring.
+
+## 📃 License
+
+License information will be specified in the repository's LICENSE file.
+
+## 📞 Contact
+
+For suggestions, collaborations, or contributions, feel free to reach out:
+
+- 👨‍💻 **Developer:** Gaurav Bhojraj Borse
+- 📧 **Email:** gauravborse1234567890@gmail.com
+- 🔗 **GitHub:** [GauravBorse030](https://github.com/GauravBorse030)
 
 ---
 
-## 📧 How to Configure Real Email Alerts (Gmail)
+⭐ If you find this project useful, consider giving the repository a star!
 
-1. Open the dashboard at `http://localhost:8000` and click the **Toll Settings** tab (or edit `.env` / `core/config.py`).
-2. Set **Official Sender Email** to your Gmail address (e.g. `your_email@gmail.com`).
-3. Generate a Google App Password:
-   - Visit https://myaccount.google.com/apppasswords
-   - Select App: *Mail*, Device: *Windows Computer*
-   - Copy the 16-character generated password.
-4. Enter the password into **Gmail App Password** and click **Save All Settings**.
-5. Click **Send Test Email** to verify instant delivery!
-
-*(Note: If no email password is provided, TollGuard safely preserves all generated summons with full photographic evidence inside the **Outbox / Email Audit** tab so testing is 100% functional even offline.)*
+**Artificial Intelligence for Safer Roads and Smarter Traffic Management.**
